@@ -200,6 +200,7 @@
 // ---- Ρυθμίσεις -------------------------------------------------------------
 const FILE  = "draseis.xlsx";   // το όνομα του αρχείου Excel μέσα στο repo
 const SHEET = "ΔΡΑΣΕΙΣ";        // το φύλλο με τα δεδομένα
+const EXTRA = "metakiniseis.json"; // μετακινήσεις που εγκρίθηκαν από τη σελίδα της Διεύθυνσης
 // Μόνο αυτές οι κατηγορίες μετριούνται και εμφανίζονται ως "δράσεις".
 // Ό,τι άλλο (αργίες, εορτές, ορόσημα κ.λπ.) μπαίνει διακριτικά στο τέλος του μήνα.
 const ACTIONS = ["Εκδρομή / Επίσκεψη / Περίπατος", "Δράση / Πρόγραμμα / Όμιλος"];
@@ -258,6 +259,8 @@ function parseDate(v){
 
 function load(){
   $("content").innerHTML = '<div class="state">Φόρτωση δράσεων…</div>';
+  const extra = fetch(EXTRA + "?t=" + Date.now(), {cache:"no-store"})
+    .then(r => r.ok ? r.json() : []).catch(() => []);
   fetch(FILE + "?t=" + Date.now(), {cache:"no-store"})
     .then(r => {
       if(!r.ok) throw new Error("HTTP " + r.status);
@@ -266,14 +269,14 @@ function load(){
         new Date(lm).toLocaleDateString("el-GR",{day:"numeric",month:"long",year:"numeric"});
       return r.arrayBuffer();
     })
-    .then(b => build(new Uint8Array(b)))
+    .then(b => extra.then(x => build(new Uint8Array(b), x)))
     .catch(e => {
       $("content").innerHTML = '<div class="state err"><b>Δεν φορτώθηκε το αρχείο.</b><br>Έλεγξε ότι το ' +
         '<code>' + FILE + '</code> βρίσκεται στο ίδιο repo με τη σελίδα. (' + e.message + ')</div>';
     });
 }
 
-function build(data){
+function build(data, extra){
   const wb = XLSX.read(data,{type:"array"});
   const ws = wb.Sheets[SHEET] || wb.Sheets[wb.SheetNames[0]];
   const rows = XLSX.utils.sheet_to_json(ws,{defval:null});
@@ -292,6 +295,19 @@ function build(data){
     item.cancel = CANCELLED.test(item.note);
     (months[mk] = months[mk] || []).push(item);
     if (item.cat) cats[item.cat] = true;
+  });
+
+  // Εγκεκριμένες μετακινήσεις (αν υπάρχει ίδια ημερομηνία και τίτλος στο Excel, κρατιέται του Excel)
+  (Array.isArray(extra) ? extra : []).forEach(x => {
+    const m = String(x.date || "").match(/^(\d{4})-(\d{2})-(\d{2})$/), title = val(x.title);
+    if (!m || !title) return;
+    const mk = m[1] + "-" + m[2], key = mk + "-" + m[3];
+    if ((months[mk] || []).some(i => i.key === key && i.title === title)) return;
+    const item = { date:new Date(+m[1], +m[2]-1, +m[3]), title:title,
+      cat:val(x.cat) || "Εκδρομή / Επίσκεψη / Περίπατος", time:val(x.time),
+      classes:val(x.classes), who:val(x.who), note:"", key:key, tent:false, cancel:false };
+    (months[mk] = months[mk] || []).push(item);
+    cats[item.cat] = true;
   });
 
   keys = Object.keys(months).sort();
