@@ -155,6 +155,28 @@
     .dnum{font-size:27px}
     .title{font-size:16.5px}
   }
+  #poster{display:none}
+  body.posterprint > *:not(#poster){display:none !important}
+  body.posterprint #poster{display:block}
+  #poster{font-family:"Segoe UI",Arial,sans-serif;color:#1a1a1a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #poster .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f5a96;padding-bottom:6px;margin-bottom:8px}
+  #poster .ph .sch{font-size:13pt;font-weight:700;letter-spacing:.5px;color:#1f5a96}
+  #poster .ph .mon{font-size:30pt;font-weight:800;letter-spacing:1px;line-height:1}
+  #poster table{width:100%;border-collapse:collapse;table-layout:fixed}
+  #poster th{background:#1f5a96;color:#fff;font-size:11pt;padding:5px 0;border:1px solid #1f5a96;letter-spacing:.5px}
+  body.posterprint,html:has(body.posterprint){background:#fff !important}
+  #poster{background:#fff}
+  #poster td{background:#fff;border:1px solid #9aa5b1;vertical-align:top;padding:3px 4px 4px;overflow:hidden}
+  #poster td.we{background:#eef2f6}
+  #poster td.out{background:#f6f6f6}
+  #poster .dn{font-size:13pt;font-weight:700;text-align:right;color:#333;line-height:1.1;margin-bottom:2px}
+  #poster .it{font-size:8.6pt;line-height:1.22;border-radius:3px;padding:2px 4px;margin-top:2px;border-left:4px solid rgba(0,0,0,.25)}
+  #poster .it .tm{font-weight:700}
+  #poster .it.tent{font-style:italic;opacity:.85;border-left-style:dashed}
+  #poster .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:7px;font-size:9pt}
+  #poster .lg span{display:inline-flex;align-items:center;gap:5px}
+  #poster .lg i{display:inline-block;width:13px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.2)}
+  #poster .ft{font-size:8pt;color:#666;margin-top:4px;text-align:right}
   @media print{
     .bar,footer{display:none}
     header.top{background:#fff;color:#000}
@@ -182,6 +204,7 @@
   <div class="months"><div class="months-inner" id="monthsInner"></div></div>
   <div class="filters">
     <button class="toggle" id="onlyActions" type="button" aria-pressed="false">Μόνο δράσεις</button>
+    <button class="toggle" id="printMonth" type="button" title="Αφίσα του μήνα για εκτύπωση (Α3 οριζόντια)">🖨 Εκτύπωση μήνα</button>
     <span class="counts" id="counts"></span>
   </div>
 </div>
@@ -194,6 +217,7 @@
     <a href="#" id="reload">Ανανέωση</a>
   </footer>
 </main>
+<div id="poster" aria-hidden="true"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -472,6 +496,53 @@ function show(k){
   $("content").innerHTML = html;
 }
 
+
+// ---- Εκτύπωση μήνα (αφίσα Α3 οριζόντια, σαν το φύλλο ΑΦΙΣΑ_1ΜΗΝΑΣ) ----------
+function posterHTML(k){
+  const y = +k.slice(0,4), m = +k.slice(5)-1;
+  const list = (months[k] || []).filter(it => !it.cancel);
+  const byDay = {};
+  list.forEach(it => { (byDay[it.date.getDate()] = byDay[it.date.getDate()] || []).push(it); });
+  const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, nd = new Date(y, m+1, 0).getDate();
+  const weeks = Math.ceil((lead + nd) / 7);
+  const rowH = Math.floor(222 / weeks);
+  let h = '<div class="ph"><div><div class="sch">3ο ΓΥΜΝΑΣΙΟ ΠΟΛΙΧΝΗΣ · ΗΜΕΡΟΛΟΓΙΟ ΔΡΑΣΕΩΝ · ' + esc(($("schoolyear").textContent || "").toUpperCase()) + '</div></div>'
+        + '<div class="mon">' + MONTHS[m].toUpperCase() + ' ' + y + '</div></div>';
+  h += '<table><thead><tr>' + ["ΔΕΥΤΕΡΑ","ΤΡΙΤΗ","ΤΕΤΑΡΤΗ","ΠΕΜΠΤΗ","ΠΑΡΑΣΚΕΥΗ","ΣΑΒΒΑΤΟ","ΚΥΡΙΑΚΗ"].map(d => '<th>' + d + '</th>').join("") + '</tr></thead><tbody>';
+  const used = {};
+  for (let w = 0; w < weeks; w++){
+    h += '<tr style="height:' + rowH + 'mm">';
+    for (let c = 0; c < 7; c++){
+      const day = w*7 + c - lead + 1;
+      if (day < 1 || day > nd){ h += '<td class="out"></td>'; continue; }
+      h += '<td' + (c >= 5 ? ' class="we"' : '') + '><div class="dn">' + day + '</div>';
+      (byDay[day] || []).sort((a,b) => isQuiet(a.cat) - isQuiet(b.cat)).forEach(it => {
+        used[it.cat] = true;
+        h += '<div class="it' + (it.tent ? ' tent' : '') + '" style="background:' + (COLORS[it.cat] || "#CBD5DD") + '">'
+          + (it.time ? '<span class="tm">' + esc(it.time) + '</span> ' : '') + esc(it.title)
+          + (it.classes ? ' · ' + esc(it.classes) : '') + (it.tent ? ' (ενδεικτικά)' : '') + '</div>';
+      });
+      h += '</td>';
+    }
+    h += '</tr>';
+  }
+  h += '</tbody></table><div class="lg">' + Object.keys(COLORS).filter(c => used[c]).map(c => '<span><i style="background:' + COLORS[c] + '"></i>' + esc(c) + '</span>').join("") + '</div>';
+  const t = new Date();
+  h += '<div class="ft">Ενημέρωση: ' + t.getDate() + '/' + (t.getMonth()+1) + '/' + t.getFullYear() + '</div>';
+  return h;
+}
+$("printMonth").onclick = function(){
+  if (!active) return;
+  $("poster").innerHTML = posterHTML(active);
+  const st = document.createElement("style");
+  st.id = "posterPage";
+  st.textContent = "@page{size:A3 landscape;margin:10mm}";
+  document.head.appendChild(st);
+  document.body.classList.add("posterprint");
+  const done = () => { document.body.classList.remove("posterprint"); st.remove(); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  setTimeout(() => window.print(), 50);
+};
 $("onlyActions").onclick = function(){
   onlyActions = !onlyActions;
   this.setAttribute("aria-pressed", onlyActions);
