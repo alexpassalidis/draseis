@@ -6,9 +6,9 @@
 <title>Πρόσκληση για μετακίνηση χωρίς διανυκτέρευση</title>
 <style>
 :root{
-  --bg:#e8edf1; --surface:#ffffff; --paper:#ffffff; --ink:#1a2530; --muted:#5a6876;
-  --line:#c9d3dc; --accent:#1f5a96; --accent-ink:#ffffff; --ok:#2f7d4f; --warn:#a3341f;
-  --field:#f7f9fb; --focus:#f2b134;
+  --bg:#f1eee8; --surface:#ffffff; --paper:#ffffff; --ink:#1a2530; --muted:#625d55;
+  --line:#cfc7ba; --accent:#1f5a96; --accent-ink:#ffffff; --ok:#2f7d4f; --warn:#a3341f;
+  --field:#ffffff; --focus:#f2b134;
   color-scheme: light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -32,6 +32,9 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Commissioner","Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5}
 .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
 header.top{grid-column:1/-1}
+.banner{border-radius:12px;overflow:hidden;margin:0 0 14px;box-shadow:0 8px 22px -18px rgba(10,30,60,.6);line-height:0}
+.banner svg{display:block;width:100%;height:auto;min-height:58px;max-height:96px}
+
 header.top h1{font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
 header.top p{margin:0;color:var(--muted);max-width:70ch}
 .law{margin-top:14px;padding:12px 16px;border-left:4px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;font-size:.92rem;color:var(--muted);max-width:80ch}
@@ -61,6 +64,8 @@ details.admin{min-width:0}
 .stops{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .stop{display:grid;grid-template-columns:minmax(230px,auto) 1fr auto;gap:8px}
 .tp,.dp{display:flex;gap:4px;min-width:0;align-items:center}
+.tp{max-width:300px}
+.stop .tp{max-width:none}
 .dp select{flex:1 1 0;min-width:64px;padding-left:6px;padding-right:4px}
 .dp select:last-child{flex:1.4 1 0}
 .tp select{flex:1 1 0;min-width:0;padding-left:6px;padding-right:4px}
@@ -68,7 +73,9 @@ details.admin{min-width:0}
 @media (max-width:560px){.stop{grid-template-columns:1fr auto}.stop .tp{grid-column:1/-1}}
 .icon-btn{border:1px solid var(--line);background:var(--field);color:var(--muted);border-radius:8px;width:40px;font-size:1.2rem;cursor:pointer}
 .btn{font:inherit;font-weight:600;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
-.btn.ghost{background:transparent;color:var(--accent)}
+.btn.ghost{background:var(--surface);color:var(--accent);border-width:1.5px}
+.btn.ghost:hover{background:var(--accent);color:var(--accent-ink)}
+.btn:not(.ghost):not(.danger):hover{filter:brightness(1.1)}
 .btn.danger{background:#c0392b;border-color:#c0392b;color:#fff;width:100%;padding:13px 16px;margin-top:6px}
 .btn.small{padding:6px 12px;font-size:.9rem}
 .total{margin-top:10px;font-weight:600}
@@ -111,6 +118,20 @@ body.leader .admin-only,body.admin .leader-only{display:none!important}
 <body>
 <div class="wrap">
   <header class="top">
+    <div class="banner"><svg viewBox="0 0 1200 96" role="img" aria-label="3ο Γυμνάσιο Πολίχνης – Μετακινήσεις μαθητών" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="bg3g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4f86"/><stop offset="1" stop-color="#2f78b8"/></linearGradient>
+<linearGradient id="hl3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2df" stop-opacity=".5"/><stop offset="1" stop-color="#7fb2df" stop-opacity=".15"/></linearGradient></defs>
+<rect width="1200" height="96" fill="url(#bg3g)"/>
+<circle cx="1090" cy="10" r="60" fill="#ffffff" opacity=".05"/>
+<path d="M0 80 C200 64 360 90 560 76 C760 62 900 58 1060 72 C1130 78 1170 74 1200 70 L1200 96 L0 96Z" fill="url(#hl3g)"/>
+<path d="M820 72 C870 46 920 76 970 54 S1060 36 1112 50" fill="none" stroke="#f2b134" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 9"/>
+<g fill="#f2b134"><circle cx="820" cy="72" r="5"/><circle cx="970" cy="54" r="4.5"/></g>
+<g transform="translate(1112 50)"><path d="M0 -19 C-7 -19 -11.5 -13 -11.5 -8 C-11.5 0 0 10 0 10 C0 10 11.5 0 11.5 -8 C11.5 -13 7 -19 0 -19Z" fill="#ffffff"/><circle cx="0" cy="-9" r="4" fill="#2f78b8"/></g>
+<g transform="translate(60 46)"><circle r="29" fill="none" stroke="#ffffff" stroke-width="2"/><circle r="24" fill="none" stroke="#f2b134" stroke-width="1.2" stroke-dasharray="2 4"/>
+<text x="0" y="10" text-anchor="middle" fill="#ffffff" font-family="Georgia, Times New Roman, serif" font-size="28" font-weight="700">3<tspan dy="-12" font-size="13" fill="#f2b134">ο</tspan></text></g>
+<text x="108" y="44" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" letter-spacing=".8">3ο ΓΥΜΝΑΣΙΟ ΠΟΛΙΧΝΗΣ</text>
+<text x="109" y="68" fill="#d9e8f6" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" letter-spacing=".4">Μετακινήσεις μαθητών · σχολικό έτος 2026-27</text>
+</svg></div>
     <h1>Μετακίνηση μαθητών χωρίς διανυκτέρευση</h1>
     <p class="leader-only">Συμπλήρωσε τα στοιχεία της μετακίνησης και πάτα «Αποστολή». Τα στοιχεία φτάνουν κατευθείαν στη Διεύθυνση του σχολείου, που ετοιμάζει την πρόσκληση προς τα γραφεία.</p>
     <p class="admin-only">Επικόλλησε τον κωδικό από το email του αρχηγού, συμπλήρωσε πρωτόκολλο και ημερομηνίες και κατέβασε την πρόσκληση και το έντυπο προσφοράς σε Word.</p>
